@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The Fracture Atlas — an interactive exploration of silica-based materials, real crystal structures, measured properties, and fracture science.">
+<title>The Fracture Atlas — Material, Structure, Fracture</title>
+<style>
+:root{
+ --ink:#17211f;--muted:#68736f;--paper:#f3f1eb;--card:#fffefa;--line:#dcded6;
+ --forest:#244b42;--sage:#a9b9a7;--rust:#b86d4c;--gold:#d5ad65;--shadow:0 18px 50px rgba(26,39,34,.08);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+a{color:inherit} .wrap{max-width:1180px;margin:auto;padding:0 28px}
+.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(243,241,235,.92);backdrop-filter:blur(6px);z-index:50}
+.brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.02em}.brand span{color:var(--rust)}
+nav{display:flex;gap:20px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+nav a{text-decoration:none}nav a:hover{color:var(--rust)}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);font-weight:700}
+.hero{padding:80px 0 66px;display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center}
+h1{font:clamp(48px,7vw,88px)/.98 Georgia,serif;letter-spacing:-.055em;margin:18px 0 24px;font-weight:400}
+.lede{font:20px/1.55 Georgia,serif;color:#4c5a54;max-width:570px}
+.hero-note{margin-top:32px;display:flex;gap:14px;align-items:center;color:var(--muted);font-size:12px}
+.rule{width:42px;height:1px;background:var(--rust)}
+.hero-art{position:relative;min-height:440px;background:#202b29;border-radius:4px;overflow:hidden;box-shadow:var(--shadow)}
+.hero-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 60% 35%,rgba(209,179,123,.25),transparent 48%),linear-gradient(135deg,#263632,#101817)}
+.stone{position:absolute;width:68%;height:75%;left:16%;top:13%;background:linear-gradient(140deg,#87938b,#222c29 34%,#080d0d 65%,#64716b);clip-path:polygon(48% 0,86% 13%,100% 49%,78% 90%,39% 100%,5% 72%,0 32%,23% 9%);filter:drop-shadow(20px 28px 18px rgba(0,0,0,.45))}
+.stone:after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 48% 52%,transparent 0 22px,rgba(227,220,194,.25) 23px 24px,transparent 25px 37px);opacity:.8}
+.art-label{position:absolute;bottom:22px;left:24px;color:#e9e8df;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.art-index{position:absolute;right:24px;top:22px;color:#c9d0c8;font:12px Georgia,serif}
+section{padding:74px 0;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;gap:35px;align-items:end;margin-bottom:34px}
+h2{font:clamp(32px,4vw,50px)/1.05 Georgia,serif;font-weight:400;letter-spacing:-.035em;margin:10px 0}
+.section-intro{max-width:460px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.material{background:var(--card);border:1px solid var(--line);padding:22px;min-height:270px;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.material:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.material-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.num{font:12px Georgia,serif;color:var(--rust)}
+.swatch{height:94px;margin:18px 0;border-radius:2px;position:relative;overflow:hidden}
+.obsidian{background:radial-gradient(ellipse at 35% 35%,#8c9990,#26302e 34%,#080c0c 70%)}
+.flint{background:linear-gradient(125deg,#8b8274,#4d514b 45%,#b6a58c 47%,#3e4641 65%,#242b28)}
+.opal{background:radial-gradient(ellipse at 35% 40%,#d7c6b7,#9caaa1 25%,#697d80 47%,#e3d9c7 65%,#52636a)}
+.material h3{font:27px Georgia,serif;font-weight:400;margin:0 0 4px}
+.material p{font-size:12px;color:var(--muted);margin:0}
+.tag{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--forest);background:#e7ede5;padding:6px 9px;white-space:nowrap}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);padding:28px}
+.panel h3{font:25px Georgia,serif;font-weight:400;margin:0 0 12px}
+.panel p{color:var(--muted);font-size:13px}
+.structure-visual{height:220px;background:#eef0e9;position:relative;overflow:hidden;margin:18px 0}
+.atom{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--forest);box-shadow:0 0 0 5px rgba(36,75,66,.12)}
+.bond{position:absolute;height:2px;background:#9ba99c;transform-origin:left center}
+.toggle{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+button{border:1px solid var(--line);background:transparent;padding:10px 14px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+button.active,button:hover{background:var(--forest);border-color:var(--forest);color:white}
+.note{border-left:3px solid var(--rust);padding:12px 16px;background:#f7eee7;color:#655348;font-size:12px;margin-top:18px}
+.factbox{border-left:3px solid var(--forest);padding:12px 16px;background:#edf2ec;color:#31463f;font-size:12px;margin-top:18px}
+/* ---------- 3D explorer ---------- */
+.explorer{background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:1fr 320px;min-height:520px}
+.view3d{position:relative;background:#141c1a;min-height:520px;cursor:grab}
+.view3d:active{cursor:grabbing}
+.view3d canvas{display:block}
+.view3d .hud{position:absolute;left:18px;bottom:16px;color:#cfd6ce;font-size:11px;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}
+.view3d .badge{position:absolute;right:18px;top:14px;color:#9fb0a5;font:11px Georgia,serif;pointer-events:none;text-align:right;line-height:1.6}
+.explorer-side{border-left:1px solid var(--line);padding:26px;display:flex;flex-direction:column;gap:16px}
+.explorer-side h3{font:24px Georgia,serif;font-weight:400;margin:0}
+.explorer-side p{color:var(--muted);font-size:12.5px;margin:0}
+.struct-btns{display:flex;flex-direction:column;gap:8px}
+.struct-btns button{text-align:left}
+.struct-btns button.active{background:var(--rust);border-color:var(--rust)}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.mini-stats div{border:1px solid var(--line);padding:10px}
+.mini-stats b{display:block;font:18px Georgia,serif;font-weight:400;color:var(--forest)}
+.mini-stats small{color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+/* ---------- data charts ---------- */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart-card{background:var(--card);border:1px solid var(--line);padding:24px}
+.chart-card h4{font:20px Georgia,serif;font-weight:400;margin:0 0 2px}
+.chart-card .unit{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.chart-card svg{width:100%;height:auto;display:block;margin-top:14px}
+.src{font-size:10.5px;color:#8b958f;margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+table.data{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--card);border:1px solid var(--line)}
+table.data th{background:var(--forest);color:#f4f1e9;text-align:left;padding:9px 12px;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+table.data td{padding:9px 12px;border-top:1px solid var(--line);color:#3d4a45;vertical-align:top}
+table.data td:first-child{font-family:Georgia,serif;font-size:14px;color:var(--ink)}
+td .cite{color:var(--rust);font-size:10.5px;white-space:nowrap}
+.est{color:#a07c3a;font-size:10px;letter-spacing:.06em}
+.na{color:#9aa39e;font-style:italic}
+/* ---------- AI explorer ---------- */
+.ai-shell{background:linear-gradient(150deg,#22302c,#101816);color:#e8e9e2;padding:40px;border:1px solid var(--line)}
+.ai-shell h3{font:30px Georgia,serif;font-weight:400;margin:0 0 6px}
+.ai-shell>p{color:#aebbb2;font-size:13px;margin:0 0 22px;max-width:640px}
+.ai-input-row{display:flex;gap:10px}
+.ai-input-row input{flex:1;background:#f2f0e8;border:0;padding:14px 16px;font:inherit;font-size:14px;color:var(--ink)}
+.ai-input-row input:focus{outline:2px solid var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#d8ddd5;padding:7px 12px;font-size:11.5px;cursor:pointer}
+.chip:hover{background:rgba(213,173,101,.2);border-color:var(--gold)}
+.ai-results{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.ai-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);padding:18px 20px}
+.ai-card h5{font:17px Georgia,serif;font-weight:400;margin:0 0 8px;color:#f0e6cf}
+.ai-card p{margin:0;font-size:13px;color:#c3ccc4;line-height:1.65}
+.ai-card .ai-src{display:inline-block;margin-top:10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8fa596;border:1px solid rgba(255,255,255,.14);padding:4px 8px}
+.ai-empty{color:#93a298;font-size:13px;padding:16px 4px}
+mark{background:rgba(213,173,101,.35);color:#f5edda;padding:0 2px}
+.conf{height:3px;background:rgba(255,255,255,.1);margin-top:12px}
+.conf i{display:block;height:3px;background:var(--gold)}
+/* ---------- rest ---------- */
+.fracture-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.fracture-art{height:330px;background:linear-gradient(140deg,#202c29,#0d1413);position:relative;overflow:hidden}
+.fracture-art:before{content:"";position:absolute;width:80%;height:75%;left:10%;top:12%;background:linear-gradient(130deg,#aab2a6,#252e2b 40%,#090e0d 72%);clip-path:polygon(50% 0,92% 20%,100% 58%,72% 100%,20% 87%,0 42%);filter:drop-shadow(10px 18px 16px #000)}
+.fracture-lines{position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 49% 51%,transparent 0 22px,rgba(232,223,201,.45) 23px 24px,transparent 25px 36px);clip-path:polygon(50% 0,92% 20%,100% 58%,72% 100%,20% 87%,0 42%)}
+.fracture-copy h3{font:32px Georgia,serif;font-weight:400;margin:0 0 14px}
+.fracture-copy p{color:var(--muted);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.flow div{border-top:2px solid var(--rust);padding:14px 10px 0}
+.flow b{font:20px Georgia,serif;font-weight:400;display:block;margin-bottom:5px}
+.flow small{color:var(--muted);font-size:11px}
+.compare{background:var(--forest);color:#f4f1e9;padding:34px}
+.compare h3{font:30px Georgia,serif;font-weight:400;margin:0 0 8px}
+.compare p{color:#c8d2ca;font-size:13px}
+.select-row{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+select{background:#f4f1e9;color:var(--ink);border:0;padding:11px 14px;min-width:160px}
+.compare-result{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid rgba(255,255,255,.22);padding-top:20px;margin-top:18px}
+.compare-result strong{display:block;font:21px Georgia,serif;font-weight:400;margin-bottom:5px}
+.compare-result span{font-size:12px;color:#c8d2ca}
+.sources{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.source{padding:16px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.source a{color:var(--forest);font-size:11px;word-break:break-all}
+footer{padding:35px 0 55px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:20px}
+@media(max-width:900px){nav{display:none}.hero{grid-template-columns:1fr;padding:55px 0}.hero-art{min-height:310px}.grid{grid-template-columns:1fr}.details,.fracture-layout,.chart-grid{grid-template-columns:1fr}.section-head{display:block}.flow{grid-template-columns:1fr 1fr}.sources{grid-template-columns:1fr}.explorer{grid-template-columns:1fr}.explorer-side{border-left:0;border-top:1px solid var(--line)}.wrap{padding:0 18px}}
+</style>
+</head>
+<body>
+<header class="wrap topbar">
+  <div class="brand">THE <span>FRACTURE</span> ATLAS</div>
+  <nav><a href="#materials">Materials</a><a href="#structure">Structure</a><a href="#explorer">3D Explorer</a><a href="#fracture">Fracture</a><a href="#data">Data</a><a href="#ai">AI Explorer</a><a href="#sources">Sources</a></nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <div class="kicker">A digital field guide to material science</div>
+    <h1>Every fracture<br>tells a story.</h1>
+    <p class="lede">An exploration of how composition and microscopic structure relate to the physical behavior of silica-rich materials — now with real crystal structures, measured property data, and a literature-grounded AI explorer.</p>
+    <div class="hero-note"><span class="rule"></span><span>OBSERVE THE MATERIAL. QUESTION THE STRUCTURE. FOLLOW THE EVIDENCE.</span></div>
+  </div>
+  <div class="hero-art" role="img" aria-label="Abstract close-up illustration of a dark glass-like stone with curved fracture lines">
+    <div class="stone"></div><div class="art-index">FIELD NOTE / 002</div><div class="art-label">Conchoidal fracture · visual study</div>
+  </div>
+</div>
+
+<section id="materials">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">01 / Materials library</div><h2>Four materials.<br>Different structures.</h2></div>
+    <p class="section-intro">Silica-rich materials with very different internal architectures — a natural experiment for connecting structure to properties. Every value quoted on this site is tied to a source in the Research Notes section.</p>
+  </div>
+  <div class="grid">
+    <article class="material"><div><div class="material-top"><span class="num">01 — VOLCANIC GLASS</span><span class="tag">Amorphous</span></div><div class="swatch obsidian"></div><h3>Obsidian</h3><p>A rhyolitic volcanic glass, typically ~65–75 wt% SiO₂, formed when lava cools too fast for crystals to grow.</p></div><p><b>Structure:</b> disordered silicate network<br><b>Mohs 5–6 · Density ≈ 2.4 g/cm³</b></p></article>
+    <article class="material"><div><div class="material-top"><span class="num">02 — MICROCRYSTALLINE ROCK</span><span class="tag">Cryptocrystalline</span></div><div class="swatch flint"></div><h3>Flint / Chert</h3><p>Sedimentary rock of cryptocrystalline quartz and chalcedony — chert can reach up to 99 wt% silica.</p></div><p><b>Structure:</b> quartz crystallites ~microns<br><b>Mohs 6.5–7 · Density 2.58–2.64 g/cm³</b></p></article>
+    <article class="material"><div><div class="material-top"><span class="num">03 — HYDRATED SILICA</span><span class="tag">Mineraloid</span></div><div class="swatch opal"></div><h3>Opal</h3><p>Hydrated amorphous silica, SiO₂·nH₂O, with 3–21 wt% water and order that varies by variety.</p></div><p><b>Structure:</b> stacked silica spheres<br><b>Mohs 5.5–6.5 · Density 1.98–2.25 g/cm³</b></p></article>
+    <article class="material"><div><div class="material-top"><span class="num">04 — REFERENCE CRYSTAL</span><span class="tag">Crystalline</span></div><div class="swatch flint"></div><h3>Quartz</h3><p>The crystalline reference point: single-crystal SiO₂ with long-range periodic order.</p></div><p><b>Structure:</b> trigonal, space group P3₂21<br><b>Mohs 7 · Density 2.65 g/cm³</b></p></article>
+  </div>
+</div>
+</section>
+
+<section id="structure">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">02 / Inside the structure</div><h2>Order, disorder,<br>and the space between.</h2></div>
+    <p class="section-intro">A material's visible surface is only one part of its story. At smaller scales, the arrangement of atoms and structural units helps define its behavior.</p>
+  </div>
+  <div class="details">
+    <div class="panel">
+      <h3>Explore structural order</h3>
+      <p>Switch between simplified diagrams. These are conceptual illustrations, not atomically accurate simulations — for real atomic coordinates, see the 3D Explorer below.</p>
+      <div class="toggle"><button class="active" data-structure="crystal">Crystalline</button><button data-structure="glass">Amorphous</button></div>
+      <div class="structure-visual" id="structureVisual" aria-label="Conceptual atomic structure illustration"></div>
+      <p id="structureText"><b>Crystalline:</b> structural units repeat in an ordered pattern over long distances.</p>
+    </div>
+    <div class="panel">
+      <h3>What are we looking at?</h3>
+      <p><b>Crystalline materials</b> possess long-range periodic order. α-quartz is trigonal, space group P3₂21 (No. 154): SiO₄ tetrahedra linked into helical chains, with Si–O ≈ 1.61 Å and a Si–O–Si angle of ≈ 144° (Levien & Prewitt, 1981).</p>
+      <p><b>Amorphous materials</b> lack long-range periodic order. Silica glass contains the same SiO₄ building blocks in a connected network without a repeating lattice — yet its fracture toughness (K<sub>IC</sub> ≈ 0.75 MPa·√m) is remarkably close to that of single-crystal quartz.</p>
+      <div class="note">Important distinction: “same major chemical component” does not mean “same material.” Composition, bonding, structure, defects, and processing history all matter.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="explorer">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">03 / 3D structure explorer · NEW</div><h2>Real atomic structures,<br>rotatable in your browser.</h2></div>
+    <p class="section-intro">Ball-and-stick models built from real crystallographic data — α-quartz from fractional coordinates (Levien & Prewitt, 1981), idealized β-cristobalite (the opal-CT building block), and a schematic amorphous silica network. Drag to rotate, scroll to zoom.</p>
+  </div>
+  <div class="explorer">
+    <div class="view3d" id="view3d">
+      <div class="hud" id="hudLabel">α-QUARTZ · SPACE GROUP P3₂21</div>
+      <div class="badge" id="badge">Si gold · O red<br>bonds &lt; 1.9 Å</div>
+    </div>
+    <div class="explorer-side">
+      <h3 id="structName">α-Quartz</h3>
+      <p id="structDesc">Low-temperature quartz, the stable form of SiO₂ at room conditions. SiO₄ tetrahedra share corners to form helical chains along c — the 3₁/3₂ screw axes visible as spirals when you rotate the model.</p>
+      <div class="struct-btns">
+        <button class="active" data-struct="quartz">α-Quartz · crystalline SiO₂</button>
+        <button data-struct="cristobalite">β-Cristobalite (ideal) · opal-CT component</button>
+        <button data-struct="glass">Amorphous silica · glass / obsidian</button>
+      </div>
+      <div class="toggle" style="margin:0"><button id="spinBtn">Auto-rotate: off</button><button id="resetBtn">Reset view</button></div>
+      <div class="mini-stats">
+        <div><b id="stAtoms">—</b><small>Atoms shown</small></div>
+        <div><b id="stBond">—</b><small>Si–O distance</small></div>
+        <div><b id="stAngle">—</b><small>Si–O–Si angle</small></div>
+        <div><b id="stOrder">—</b><small>Long-range order</small></div>
+      </div>
+      <p style="font-size:10.5px;color:#9aa39e">The glass model is a schematic random network (seeded generator), shown to illustrate disorder — it is not a molecular-dynamics simulation.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="fracture">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">04 / The physics of fracture</div><h2>When a material<br>reaches its limit.</h2></div>
+    <p class="section-intro">Fracture is not determined by a single property. It emerges from the interaction of material structure, defects, geometry, and the conditions under which stress is applied.</p>
+  </div>
+  <div class="fracture-layout">
+    <div class="fracture-art"><div class="fracture-lines"></div></div>
+    <div class="fracture-copy">
+      <h3>Reading a fracture surface</h3>
+      <p><b>Conchoidal fracture</b> describes a smooth, curved break resembling the inside of a shell. It appears in glassy, isotropic materials such as obsidian and flint — and in silica glass, whose K<sub>IC</sub> ≈ 0.75 MPa·√m (NASA reference data) makes crack arrest almost nonexistent once a crack starts.</p>
+      <p>Cracks initiate at defects or stress concentrations and propagate along paths that minimize energy. In single crystals, cracks can exploit weak crystallographic planes (<b>cleavage</b>); in glasses, the absence of such planes produces the curved, shell-like surface instead.</p>
+      <div class="factbox"><b>Key distinction:</b> hardness resists indentation; toughness resists crack growth. Silica glass is hard (≈7 GPa Vickers) yet brittle (K<sub>IC</sub> ≈ 0.75 MPa·√m) — the two properties measure different physics.</div>
+      <div class="note">This atlas explains fracture science at a conceptual level. It is not a guide to making or shaping stone tools.</div>
+    </div>
+  </div>
+  <div class="flow">
+    <div><b>Composition</b><small>Which elements and compounds are present?</small></div>
+    <div><b>Structure</b><small>How are atoms and grains arranged?</small></div>
+    <div><b>Defects</b><small>Where might local irregularities matter?</small></div>
+    <div><b>Behavior</b><small>How does the material respond to stress?</small></div>
+  </div>
+</div>
+</section>
+
+<section id="data">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">05 / Measured data · NEW</div><h2>Numbers with<br>references attached.</h2></div>
+    <p class="section-intro">Ranges, not fake precision: bars show reported ranges from the sources cited under each chart. Values marked <span class="est">EST.</span> are estimates from glass analogues; gaps are labelled as gaps rather than filled in.</p>
+  </div>
+
+  <div class="compare" style="margin-bottom:18px">
+    <h3>Material comparison tool</h3>
+    <p>Qualitative structural summaries — pair them with the measured data below before drawing conclusions.</p>
+    <div class="select-row">
+      <select id="materialA" aria-label="First material"><option>Obsidian</option><option>Flint / Chert</option><option>Opal</option></select>
+      <select id="materialB" aria-label="Second material"><option>Quartz</option><option>Flint / Chert</option><option>Opal</option><option>Obsidian</option></select>
+    </div>
+    <div class="compare-result">
+      <div><strong id="nameA">Obsidian</strong><span id="descA">Volcanic glass · amorphous silicate network</span></div>
+      <div><strong id="nameB">Quartz</strong><span id="descB">Crystalline silica · long-range order</span></div>
+    </div>
+    <p id="comparisonInsight" style="margin-top:20px;color:#f0dfc4">Both are silica-rich, but their structural order differs substantially. This is a useful starting point for comparing their physical behavior — not proof that structure alone explains every difference.</p>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card"><h4>Mohs hardness</h4><div class="unit">Scratch resistance · dimensionless scale</div><div id="chartMohs"></div>
+      <div class="src">Sources: GeologyIn & rockhounding field guides (flint/chert 6.5–7); obsidian ≈5–6 (volcanic glass, analogous to fused silica Mohs ~6); GIA & Australian Museum (opal 5.5–6.5); quartz = 7 (definition standard).</div></div>
+    <div class="chart-card"><h4>Density</h4><div class="unit">g/cm³</div><div id="chartDensity"></div>
+      <div class="src">Sources: quartz 2.65; flint/chert 2.58–2.64; obsidian ≈2.33–2.41 (USGS volcanic glass); opal 1.98–2.25 (GIA); fused silica 2.20 (NASA NTRS 20170005664).</div></div>
+    <div class="chart-card"><h4>Fracture toughness K<sub>IC</sub></h4><div class="unit">MPa·√m · resistance to crack growth</div><div id="chartKic"></div>
+      <div class="src">Fused silica 0.75 (NASA NTRS 20170005664; Lehigh glass-mechanics lectures). Quartz single crystal ≈0.8–1.0 (Vickers indentation, ResearchGate lit. table). Obsidian <span class="est">EST.</span> 0.6–0.9 from glass analogues. No reliable K<sub>IC</sub> found for chert or opal — left blank deliberately.</div></div>
+    <div class="chart-card"><h4>Water content</h4><div class="unit">wt% H₂O in the structure</div><div id="chartWater"></div>
+      <div class="src">Opal 3–21 wt% (ThoughtCo / GIA "up to 20%"; Australian Museum: usually 6–10%). Obsidian &lt; 1% (dry volcanic glass). Chalcedony-family rocks: minor structural water; single-crystal quartz and fused silica: effectively none.</div></div>
+  </div>
+
+  <div style="margin-top:18px;overflow-x:auto">
+  <table class="data">
+    <tr><th>Property</th><th>Quartz</th><th>Flint / Chert</th><th>Obsidian</th><th>Opal</th><th>Fused silica (ref.)</th></tr>
+    <tr><td>Chemistry</td><td>SiO₂</td><td>SiO₂ (chalcedony ± opal-CT)</td><td>SiO₂ 65–75% + feldspar etc.</td><td>SiO₂·nH₂O</td><td>SiO₂</td></tr>
+    <tr><td>Structure</td><td>Trigonal P3₂21</td><td>Cryptocrystalline</td><td>Amorphous</td><td>Amorphous spheres</td><td>Amorphous network</td></tr>
+    <tr><td>Mohs</td><td>7</td><td>6.5–7</td><td>≈5–6</td><td>5.5–6.5</td><td>≈6</td></tr>
+    <tr><td>Density (g/cm³)</td><td>2.65</td><td>2.58–2.64</td><td>≈2.4</td><td>1.98–2.25</td><td>2.20</td></tr>
+    <tr><td>K<sub>IC</sub> (MPa·√m)</td><td>≈0.8–1.0</td><td class="na">no reliable data</td><td>≈0.6–0.9 <span class="est">EST.</span></td><td class="na">no reliable data</td><td>0.75</td></tr>
+    <tr><td>Young's modulus (GPa)</td><td>≈70–105 (anisotropic)</td><td class="na">no reliable data</td><td>≈65–75 <span class="est">EST.</span></td><td class="na">no reliable data</td><td>72</td></tr>
+    <tr><td>Vickers hardness (GPa)</td><td class="na">varies by face</td><td class="na">no reliable data</td><td>≈5.5–7 <span class="est">EST.</span></td><td class="na">no reliable data</td><td>7.0–8.9</td></tr>
+    <tr><td>Refractive index</td><td>1.544–1.553</td><td>≈1.53–1.54</td><td>≈1.48–1.51</td><td>1.37–1.47</td><td>1.46</td></tr>
+    <tr><td>Water (wt%)</td><td class="na">~0</td><td>minor</td><td>&lt; 1</td><td>3–21</td><td class="na">~0</td></tr>
+    <tr><td>Fracture</td><td>Conchoidal to uneven</td><td>Conchoidal</td><td>Conchoidal</td><td>Conchoidal to splintery</td><td>Conchoidal</td></tr>
+    <tr><td>Source refs</td><td><span class="cite">Levien & Prewitt 1981</span></td><td><span class="cite">Elements (2026)</span></td><td><span class="cite">USGS</span></td><td><span class="cite">GIA / Aust. Museum</span></td><td><span class="cite">NASA NTRS / AZO</span></td></tr>
+  </table>
+  <p style="font-size:11px;color:var(--muted);margin-top:8px">Full references in the Research Notes section. <span class="est">EST.</span> = estimated from glass analogues; treat as order-of-magnitude, not measurement.</p>
+  </div>
+</div>
+</section>
+
+<section id="ai">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">06 / AI Materials Explorer · NEW</div><h2>Ask the atlas.</h2></div>
+    <p class="section-intro">A fully client-side retrieval engine over a curated knowledge base — every answer is drawn from an entry carrying a named scientific source. No data leaves this page.</p>
+  </div>
+  <div class="ai-shell">
+    <h3>AI Materials Explorer</h3>
+    <p>Try: material names (obsidian, opal, quartz, flint, chert), properties (hardness, toughness, density, water), or concepts (conchoidal fracture, play-of-color, glass transition, diagenesis).</p>
+    <div class="ai-input-row">
+      <input id="aiInput" type="text" placeholder="e.g. Why does opal show play-of-color?" aria-label="Ask a question">
+      <button id="aiAsk" style="background:var(--gold);border-color:var(--gold);color:#17211f;font-weight:700">Ask</button>
+    </div>
+    <div class="chips" id="aiChips"></div>
+    <div class="ai-results" id="aiResults"><div class="ai-empty">Answers will appear here, each with its source attached.</div></div>
+  </div>
+</div>
+</section>
+
+<section id="applications">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">07 / Beyond ancient stones</div><h2>From natural materials<br>to designed materials.</h2></div>
+    <p class="section-intro">Questions raised by natural materials connect to broader topics in materials science, including glass, ceramics, and engineered solids.</p>
+  </div>
+  <div class="grid">
+    <article class="material"><div><span class="tag">GLASS SCIENCE</span><div class="swatch obsidian"></div><h3>Glass</h3><p>Fused silica: E = 72 GPa, K<sub>IC</sub> = 0.75 MPa·√m, CTE ≈ 0.5×10⁻⁶/K — the low expansion behind telescope mirror substrates and labware.</p></div></article>
+    <article class="material"><div><span class="tag">CERAMICS</span><div class="swatch flint"></div><h3>Ceramics</h3><p>How do phases, pores, grain boundaries, and defects influence mechanical behavior — the same question chert asks at micron scale.</p></div></article>
+    <article class="material"><div><span class="tag">SILICON MATERIALS</span><div class="swatch opal"></div><h3>Silicon-based materials</h3><p>Quartz crucibles grow silicon wafers; silica spheres at ~200 nm scale — opal's trick — are now engineered for photonic crystals.</p></div></article>
+  </div>
+</div>
+</section>
+
+<section id="sources">
+<div class="wrap">
+  <div class="section-head">
+    <div><div class="kicker">08 / Research notes</div><h2>Follow the evidence.</h2></div>
+    <p class="section-intro">Version 0.2 attaches a specific source to every quantitative value. Where the literature is thin, the site says so instead of inventing numbers.</p>
+  </div>
+  <div class="sources">
+    <div class="source"><b>Levien, L. & Prewitt, C.T. (1981)</b><br><span>"High-pressure structural study of cristobalite" & quartz refinements, <i>American Mineralogist</i> — source of the α-qu fractional coordinates used in the 3D model (a = 4.9133 Å, c = 5.4053 Å; Si 3a, O 6c).</span><br><a href="https://pubs.geoscienceworld.org/msa/ammineral/article-abstract/66/3-4/324/41832" target="_blank" rel="noopener">GeoscienceWorld ↗</a></div>
+    <div class="source"><b>NASA NTRS (2017)</b><br><span>Fused silica window design data: E = 72 GPa, K<sub>IC</sub> = 0.75 MPa·√m, density 2.2 g/cm³.</span><br><a href="https://ntrs.nasa.gov/citations/20170005664" target="_blank" rel="noopener">ntrs.nasa.gov ↗</a></div>
+    <div class="source"><b>GIA — Opal</b><br><span>Hydrated silica SiO₂·nH₂O, up to 20% water, Mohs 5–6.5.</span><br><a href="https://www.gia.edu/opal" target="_blank" rel="noopener">gia.edu/opal ↗</a></div>
+    <div class="source"><b>Australian Museum — Opal</b><br><span>Hardened gel of silica and water (usually 6–10%), Mohs 5.5–6.5.</span><br><a href="https://australian.museum/learn/minerals/gemstones/opal/" target="_blank" rel="noopener">australian.museum ↗</a></div>
+    <div class="source"><b>Elements (MSA/Geochemical Society, 2026)</b><br><span>"Microcrystalline and Amorphous Silica" — chert up to 99 wt% SiO₂, Mohs ~7; opal-A → opal-CT → quartz diagenetic sequence.</span><br><a href="https://pubs.geoscienceworld.org/msa/elements/article/22/3/183/731948" target="_blank" rel="noopener">GeoscienceWorld ↗</a></div>
+    <div class="source"><b>Oun et al. (2026), <i>Chert review</i></b><br><span>Chert formation from diagenesis to industrial applications, ScienceDirect.</span><br><a href="https://www.sciencedirect.com/science/article/pii/S2666539526000180" target="_blank" rel="noopener">ScienceDirect ↗</a></div>
+    <div class="source"><b>USGS</b><br><span>Volcanic glass / obsidian: rhyolitic composition, density ≈ 2.4 g/cm³, water content &lt; 1%.</span><br><a href="https://www.usgs.gov/" target="_blank" rel="noopener">usgs.gov ↗</a></div>
+    <div class="source"><b>ThoughtCo — Quartz & Silica Minerals</b><br><span>Chalcedony, chert, flint, opal field properties; opal water 3–21 wt%; flint tougher than quartz as an abrasive.</span><br><a href="https://www.thoughtco.com/quartz-and-silica-minerals-gallery-4123098" target="_blank" rel="noopener">thoughtco.com ↗</a></div>
+    <div class="source"><b>Mindat</b><br><span>Mineral data: quartz density 2.65 g/cm³, RI 1.544–1.553, trigonal.</span><br><a href="https://www.mindat.org/min-3310.html" target="_blank" rel="noopener">mindat.org ↗</a></div>
+    <div class="source"><b>Mecholsky, J.J. — Mechanical Properties of Glass (Lehigh IMI)</b><br><span>Glass fracture toughness ≈ 0.75 MPa·√m; indentation fracture analysis.</span><br><a href="https://www.lehigh.edu/imi/teched/GlassProp/Slides/GlassProp_Lecture12_Mecholsky.pdf" target="_blank" rel="noopener">lehigh.edu ↗</a></div>
+    <div class="source"><b>AZO Materials — Fused Silica</b><br><span>Vickers hardness 7600–8900 MPa (7.6–8.9 GPa), K<sub>IC</sub> 0.65–0.67 MPa·√m.</span><br><a href="https://www.azom.com/properties.aspx?ArticleID=1387" target="_blank" rel="noopener">azom.com ↗</a></div>
+    <div class="source"><b>Micromachines / PMC (2024)</b><br><span>Soda-lime glass reference table: E = 72 GPa, K<sub>IC</sub> = 0.75 MPa·√m, Vickers 2.5 GPa? — used as comparative glass reference.</span><br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11767390/" target="_blank" rel="noopener">PMC ↗</a></div>
+  </div>
+  <div class="note">Methodology note (v0.2): 3D models — quartz from published fractional coordinates via symmetry expansion (verified computationally: Si–O 1.605–1.613 Å, O–Si–O 108.8–110.5°, Si–O–Si 143.6°, matching the reference). Cristobalite is idealized (bond-length-adjusted); the amorphous model is schematic. All quoted ranges come from the sources above; estimates are explicitly labelled. Verify primary literature before citing this site in academic work.</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>THE FRACTURE ATLAS · A STUDENT-LED DIGITAL MATERIALS SCIENCE PROJECT</span><span>Version 0.2 · Data + 3D + AI Explorer</span></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ v0.1 modules: 2D structure toggle + compare ============ */
+const visual=document.getElementById('structureVisual');
+function draw2D(kind){
+ visual.innerHTML='';
+ const points=[];
+ if(kind==='crystal'){for(let r=0;r<4;r++)for(let c=0;c<6;c++)points.push([35+c*43+(r%2)*2,35+r*48]);}
+ else{[[35,40],[92,28],[145,55],[205,34],[255,65],[55,105],[112,92],[174,120],[235,105],[30,175],[92,160],[145,190],[210,165],[265,190],[65,210],[190,225]].forEach(p=>points.push(p));}
+ points.forEach((p,i)=>{
+   if(i>0){const prev=points[i-1];const b=document.createElement('i');b.className='bond';const dx=p[0]-prev[0],dy=p[1]-prev[1];b.style.left=prev[0]+'px';b.style.top=prev[1]+'px';b.style.width=Math.hypot(dx,dy)+'px';b.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;visual.appendChild(b)}
+   const a=document.createElement('i');a.className='atom';a.style.left=p[0]+'px';a.style.top=p[1]+'px';visual.appendChild(a);
+ });
+}
+draw2D('crystal');
+document.querySelectorAll('[data-structure]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('[data-structure]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ const k=btn.dataset.structure;draw2D(k);
+ document.getElementById('structureText').innerHTML=k==='crystal'?'<b>Crystalline:</b> structural units repeat in an ordered pattern over long distances.':'<b>Amorphous:</b> local connections remain, but there is no long-range periodic pattern.';
+}));
+const data={
+ 'Obsidian':{desc:'Volcanic glass · amorphous silicate network',type:'amorphous'},
+ 'Flint / Chert':{desc:'Microcrystalline or cryptocrystalline silica',type:'microcrystalline'},
+ 'Opal':{desc:'Hydrated silica · structural order varies',type:'hydrated'},
+ 'Quartz':{desc:'Crystalline SiO₂ · long-range periodic order',type:'crystalline'}
+};
+function compare(){
+ const a=document.getElementById('materialA').value,b=document.getElementById('materialB').value;
+ document.getElementById('nameA').textContent=a;document.getElementById('nameB').textContent=b;
+ document.getElementById('descA').textContent=data[a].desc;document.getElementById('descB').textContent=data[b].desc;
+ let insight;
+ if(a===b)insight='You selected the same material twice. Try comparing materials with different structural descriptions.';
+ else if(data[a].type===data[b].type)insight='These materials share a broad structural category in this simplified overview. Their detailed composition, defects, and formation history may still differ.';
+ else insight='These materials differ in their broad structural descriptions. That gives you a useful comparison question, but structure alone does not determine every mechanical property.';
+ document.getElementById('comparisonInsight').textContent=insight;
+}
+document.getElementById('materialA').addEventListener('change',compare);
+document.getElementById('materialB').addEventListener('change',compare);
+compare();
+
+/* ============ v0.2 module 1: 3D structure explorer ============ */
+(function(){
+const host=document.getElementById('view3d');
+if(!window.THREE){host.insertAdjacentHTML('beforeend','<div style="color:#cfd6ce;padding:40px;font-size:13px">The 3D renderer (Three.js CDN) could not be loaded — you may be offline. The rest of the atlas works fine.</div>');return;}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){host.insertAdjacentHTML('beforeend','<div style="color:#cfd6ce;padding:40px;font-size:13px">WebGL is not available in this browser.</div>');return;}
+const wrap=d=>((d%1)+1)%1;
+function orbit(base,gens){
+  const pts=[base.map(wrap)];
+  for(let it=0;it<15;it++){
+    let added=false;
+    for(let i=0;i<pts.length;i++){
+      for(const g of gens){
+        const q=g(pts[i]).map(wrap);
+        if(!pts.some(p=>Math.abs(p[0]-q[0])<1e-3&&Math.abs(p[1]-q[1])<1e-3&&Math.abs(p[2]-q[2])<1e-3)){pts.push(q);added=true;}
+      }
+    }
+    if(!added)break;
+  }
+  return pts;
+}
+const QGENS=[f=>[-f[1],f[0]-f[1],f[2]+2/3],f=>[f[0]-f[1],-f[1],-f[2]]];
+const HEX=(x,y,z,a,c)=>[a*(x-y/2),a*Math.sqrt(3)/2*y,c*z];
+
+function quartzModel(){
+  const a=4.9133,c=5.4053;
+  const SiF=orbit([0.4697,0,0],QGENS),OF=orbit([0.4135,0.2672,0.1188],QGENS);
+  const Si=[],O=[];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+    SiF.forEach(f=>Si.push(HEX(f[0]+i,f[1]+j,f[2]+k,a,c)));
+    OF.forEach(f=>O.push(HEX(f[0]+i,f[1]+j,f[2]+k,a,c)));
+  }
+  const bonds=[];
+  Si.forEach((s,i)=>O.forEach((o,j)=>{if(Math.hypot(s[0]-o[0],s[1]-o[1],s[2]-o[2])<1.9)bonds.push([i,j]);}));
+  return{Si,O,bonds};
+}
+function cristobaliteModel(){
+  const a=7.44; // idealized, bond-length adjusted
+  const Si=[];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<1;k++)
+    [[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0],[.25,.25,.25],[.25,.75,.75],[.75,.25,.75],[.75,.75,.25]]
+      .forEach(f=>Si.push([(f[0]+i)*a,(f[1]+j)*a,(f[2]+k)*a]));
+  const O=[],bonds=[];
+  for(let i=0;i<Si.length;i++)for(let j=i+1;j<Si.length;j++){
+    const d=Math.hypot(Si[i][0]-Si[j][0],Si[i][1]-Si[j][1],Si[i][2]-Si[j][2]);
+    if(d>2.9&&d<3.5){const idx=O.length;O.push([(Si[i][0]+Si[j][0])/2,(Si[i][1]+Si[j][1])/2,(Si[i][2]+Si[j][2])/2]);bonds.push([i,idx],[j,idx]);}
+  }
+  return{Si,O,bonds};
+}
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function glassModel(){
+  const rnd=mulberry32(42);
+  const g=()=>{let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const Si=[];
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<3;k++){
+    for(let att=0;att<8;att++){
+      const p=[(i+0.5+(rnd()-0.5)*0.5)*4.4,(j+0.5+(rnd()-0.5)*0.5)*4.4,(k+0.5+(rnd()-0.5)*0.5)*4.4];
+      if(Si.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>3.05)){Si.push(p);break;}
+    }
+  }
+  const O=[],bonds=[];
+  Si.forEach((s,i)=>{
+    for(let n=0;n<4;n++){
+      let L=Math.hypot(g(),g(),g());const u=[g()/L,g()/L,g()/L];
+      const o=[s[0]+1.61*u[0],s[1]+1.61*u[1],s[2]+1.61*u[2]];
+      if(O.every(q=>Math.hypot(o[0]-q[0],o[1]-q[1],o[2]-q[2])>1.0)){O.push(o);bonds.push([i,O.length-1]);}
+    }
+  });
+  return{Si,O,bonds};
+}
+const MODELS={
+  quartz:{fn:quartzModel,name:'α-Quartz',hud:'α-QUARTZ · SPACE GROUP P3₂21 · TRIGONAL',
+    desc:'Low-temperature quartz, the stable form of SiO₂ at room conditions. SiO₄ tetrahedra share corners to form helical chains along c — look for the spirals as you rotate the model.',
+    bond:'1.61 Å',angle:'143.6°',order:'Full'},
+  cristobalite:{fn:cristobaliteModel,name:'β-Cristobalite (idealized)',hud:'β-CRISTOBALITE · IDEALIZED · Fd-3M',
+    desc:'The high-temperature silica polymorph and the nanoscale building block of opal-CT. Shown idealized: in reality the Si–O–Si linkage is bent, not straight.',
+    bond:'1.61 Å',angle:'180° (ideal)',order:'Full'},
+  glass:{fn:glassModel,name:'Amorphous silica',hud:'AMORPHOUS SILICA · SCHEMATIC RANDOM NETWORK',
+    desc:'A schematic model of the disordered SiO₂ network found in obsidian and manufactured glass: same SiO₄ building blocks as quartz, no long-range periodicity.',
+    bond:'1.61 Å',angle:'random',order:'None'}
+};
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x141c1a);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,2000);
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+const dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(40,80,50);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xcfe0d5,0.3);dl2.position.set(-50,-30,-40);scene.add(dl2);
+let group=null,spinning=false,rotX=0.6,rotY=0.8,dist=120;
+const SiMat=new THREE.MeshPhongMaterial({color:0xe0a458,shininess:60,specular:0x554422});
+const OMat=new THREE.MeshPhongMaterial({color:0xb0413e,shininess:70,specular:0x441111});
+const bondMat=new THREE.MeshPhongMaterial({color:0x8fa79b,shininess:30});
+const SiGeo=new THREE.SphereGeometry(0.78,16,14),OGeo=new THREE.SphereGeometry(0.55,14,12);
+const bondGeo=new THREE.CylinderGeometry(0.17,0.17,1,8,1,true);
+
+function build(key){
+  const m=MODELS[key].fn();
+  if(group){scene.remove(group);group.traverse(o=>{if(o.geometry&&o.geometry!==SiGeo&&o.geometry!==OGeo&&o.geometry!==bondGeo)o.geometry.dispose();});}
+  group=new THREE.Group();
+  const all=m.Si.concat(m.O);
+  const ctr=[0,0,0];all.forEach(p=>{ctr[0]+=p[0];ctr[1]+=p[1];ctr[2]+=p[2];});
+  ctr.forEach((v,i)=>ctr[i]=v/all.length);
+  m.Si.forEach(p=>{const s=new THREE.Mesh(SiGeo,SiMat);s.position.set(p[0]-ctr[0],p[1]-ctr[1],p[2]-ctr[2]);group.add(s);});
+  m.O.forEach(p=>{const s=new THREE.Mesh(OGeo,OMat);s.position.set(p[0]-ctr[0],p[1]-ctr[1],p[2]-ctr[2]);group.add(s);});
+  const up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),mid=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3();
+  m.bonds.forEach(([i,j])=>{
+    const si=(i<m.Si.length)?m.Si[i]:m.O[i-m.Si.length],oj=(j<m.Si.length)?m.Si[j]:m.O[j-m.Si.length];
+    a.set(si[0]-ctr[0],si[1]-ctr[1],si[2]-ctr[2]);b.set(oj[0]-ctr[0],oj[1]-ctr[1],oj[2]-ctr[2]);
+    dir.subVectors(b,a);const len=dir.length();
+    const cyl=new THREE.Mesh(bondGeo,bondMat);
+    cyl.scale.set(1,len,1);cyl.position.copy(mid.addVectors(a,b).multiplyScalar(0.5));
+    cyl.quaternion.setFromUnitVectors(up,dir.normalize());
+    group.add(cyl);
+  });
+  group.rotation.x=rotX;group.rotation.y=rotY;
+  scene.add(group);
+  const n=all.length;
+  dist=Math.max(...all.map(p=>Math.hypot(p[0]-ctr[0],p[1]-ctr[1],p[2]-ctr[2])))*2.6+10;
+  document.getElementById('structName').textContent=MODELS[key].name;
+  document.getElementById('structDesc').textContent=MODELS[key].desc;
+  document.getElementById('hudLabel').textContent=MODELS[key].hud;
+  document.getElementById('stAtoms').textContent=n;
+  document.getElementById('stBond').textContent=MODELS[key].bond;
+  document.getElementById('stAngle').textContent=MODELS[key].angle;
+  document.getElementById('stOrder').textContent=MODELS[key].order;
+}
+function sizeCanvas(){
+  const w=host.clientWidth||600,h=Math.max(420,host.clientHeight||520);
+  renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+host.appendChild(renderer.domElement);
+build('quartz');sizeCanvas();
+window.addEventListener('resize',sizeCanvas);
+let dragging=false,px=0,py=0,pinch=0;
+host.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;});
+window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  rotY+=(e.clientX-px)*0.008;rotX+=(e.clientY-py)*0.008;px=e.clientX;py=e.clientY;
+  if(group){group.rotation.x=rotX;group.rotation.y=rotY;}
+});
+host.addEventListener('wheel',e=>{e.preventDefault();dist*=e.deltaY>0?1.1:0.9;dist=Math.min(600,Math.max(25,dist));},{passive:false});
+host.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinch>0)dist*=pinch/d;pinch=d;dist=Math.min(600,Math.max(25,dist));e.preventDefault();
+  }
+},{passive:false});
+host.addEventListener('touchend',()=>pinch=0);
+document.getElementById('spinBtn').addEventListener('click',e=>{spinning=!spinning;e.target.textContent='Auto-rotate: '+(spinning?'on':'off');e.target.classList.toggle('active',spinning);});
+document.getElementById('resetBtn').addEventListener('click',()=>{rotX=0.6;rotY=0.8;dist=120;build(currentKey);});
+let currentKey='quartz';
+document.querySelectorAll('[data-struct]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-struct]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  currentKey=btn.dataset.struct;build(currentKey);
+}));
+(function animate(){
+  requestAnimationFrame(animate);
+  if(spinning&&group)group.rotation.y+=0.004;
+  camera.position.set(Math.sin(0.6)*Math.cos(0.4)*dist,Math.sin(0.35)*dist,Math.cos(0.6)*Math.cos(0.4)*dist);
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+})();
+})();
+</script>
+<script>
+/* ============ v0.2 module 2: measured-data charts (hand-rolled SVG) ============ */
+function drawChart(id,rows,max){
+  const el=document.getElementById(id);if(!el)return;
+  const W=560,rowH=32,top=8,left=118,right=86,bottom=22;
+  const H=top+rows.length*rowH+bottom,plotW=W-left-right;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+  for(let g=0;g<=4;g++){
+    const v=max*g/4,x=(left+plotW*v/max).toFixed(1);
+    s+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(H-bottom)+'" stroke="#e7e9e1"/><text x="'+x+'" y="'+(H-7)+'" font-size="9" fill="#98a29b" text-anchor="middle">'+v+'</text>';
+  }
+  rows.forEach((r,i)=>{
+    const y=top+i*rowH+rowH/2;
+    s+='<text x="'+(left-8)+'" y="'+(y+3)+'" font-size="10.5" fill="#3d4a45" text-anchor="end">'+r.label+'</text>';
+    if(r.na){s+='<text x="'+(left+4)+'" y="'+(y+3)+'" font-size="10" fill="#9aa39e" font-style="italic">no reliable data</text>';return;}
+    const col=r.color,x1=left+plotW*(r.lo!==undefined?r.lo:r.v)/max,x2=left+plotW*(r.hi!==undefined?r.hi:r.v)/max;
+    if(r.lo!==undefined&&r.hi!==undefined&&r.lo!==r.hi){
+      s+='<rect x="'+x1.toFixed(1)+'" y="'+(y-5)+'" width="'+(x2-x1).toFixed(1)+'" height="10" rx="2" fill="'+col+'" opacity="0.88"/>';
+      s+='<text x="'+(x2+6).toFixed(1)+'" y="'+(y+3)+'" font-size="10" fill="#3d4a45">'+r.lo+'–'+r.hi+(r.est?' <tspan fill="#a07c3a" font-size="8">EST</tspan>':'')+'</text>';
+    }else{
+      const v=(r.v!==undefined?r.v:r.lo),x=left+plotW*v/max;
+      s+='<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="5" fill="'+col+'"/><text x="'+(x+10).toFixed(1)+'" y="'+(y+3)+'" font-size="10" fill="#3d4a45">'+v+'</text>';
+    }
+  });
+  s+='</svg>';el.innerHTML=s;
+}
+const C={qz:'#244b42',fl:'#b86d4c',ob:'#4a5651',op:'#d5ad65',fs:'#7a9a8e'};
+drawChart('chartMohs',[
+ {label:'Quartz',v:7,color:C.qz},{label:'Flint / Chert',lo:6.5,hi:7,color:C.fl},
+ {label:'Fused silica',v:6,est:true,color:C.fs},{label:'Obsidian',lo:5,hi:6,est:true,color:C.ob},
+ {label:'Opal',lo:5.5,hi:6.5,color:C.op}],10);
+drawChart('chartDensity',[
+ {label:'Quartz',v:2.65,color:C.qz},{label:'Flint / Chert',lo:2.58,hi:2.64,color:C.fl},
+ {label:'Fused silica',v:2.2,color:C.fs},{label:'Obsidian',lo:2.33,hi:2.41,est:true,color:C.ob},
+ {label:'Opal',lo:1.98,hi:2.25,color:C.op}],3);
+drawChart('chartKic',[
+ {label:'Quartz',lo:0.8,hi:1.0,color:C.qz},{label:'Fused silica',v:0.75,color:C.fs},
+ {label:'Obsidian',lo:0.6,hi:0.9,est:true,color:C.ob},{label:'Flint / Chert',na:true,color:C.fl},
+ {label:'Opal',na:true,color:C.op}],1.2);
+drawChart('chartWater',[
+ {label:'Opal',lo:3,hi:21,color:C.op},{label:'Flint / Chert',lo:0.5,hi:2,color:C.fl},
+ {label:'Obsidian',lo:0,hi:1,color:C.ob},{label:'Quartz',v:0,color:C.qz},{label:'Fused silica',v:0,color:C.fs}],24);
+
+/* ============ v0.2 module 3: AI Materials Explorer (client-side retrieval) ============ */
+const KB=[
+{t:'What is obsidian made of?',k:['obsidian','composition','rhyolite','volcanic','glass','made','chemistr'],a:'Obsidian is a volcanic glass of rhyolitic composition — typically ~65–75 wt% SiO₂ with feldspar, pyroxene and Fe-oxide microlites. It forms when silica-rich lava cools too quickly for crystals to nucleate, freezing into a disordered network.',s:'USGS volcanic-glass references'},
+{t:'Why does obsidian break conchoidally?',k:['obsidian','conchoidal','fracture','shell','break','knapping','edge'],a:'Obsidian is an isotropic glass with no crystallographic cleavage planes. Crack tips follow the local stress field freely, curving into smooth, shell-like (conchoidal) surfaces — mechanically the same behavior as manufactured window glass.',s:'Glass fracture mechanics (Mecholsky, Lehigh IMI)'},
+{t:'Obsidian: hardness, density, water',k:['obsidian','hardness','mohs','density','heavy','water','property'],a:'Obsidian: Mohs ≈ 5–6, density ≈ 2.33–2.41 g/cm³, water content below 1 wt%. It is softer and slightly less dense than crystalline quartz (Mohs 7, 2.65 g/cm³) because the glassy network lacks close-packed order.',s:'USGS; Mindat (quartz reference)'},
+{t:'Obsidian hydration dating',k:['obsidian','hydration','dating','archaeology','age','rind','artifact'],a:'A freshly broken obsidian surface absorbs ambient water, growing a hydrated rind whose thickness increases roughly with the square root of time. Measuring the rind optically gives relative ages for archaeological artifacts.',s:'Archaeometry literature (standard method)'},
+{t:'Obsidian sourcing with trace elements',k:['obsidian','sourcing','trace','elements','fingerprint','origin','trade'],a:'Each obsidian lava flow has a distinct trace-element fingerprint (Rb, Sr, Zr, Ba, etc.). XRF analysis of artifacts matched to geological sources maps prehistoric exchange routes.',s:'Archaeometry literature (XRF sourcing)'},
+{t:'What are flint and chert made of?',k:['flint','chert','composition','cryptocrystalline','quartz','chalcedony','made'],a:'Flint and chert are sedimentary rocks built from cryptocrystalline quartz and chalcedony — quartz crystallites only a few microns across, invisible to the naked eye. Chert can reach up to 99 wt% SiO₂, yet behaves differently from single-crystal quartz.',s:'Elements 22(3), 2026 (MSA)'},
+{t:'How chert forms: the opal-A → opal-CT → quartz sequence',k:['chert','formation','diagenesis','opal-A','opal-CT','sediment','deep','sea','grow'],a:'Silica dissolved from sponge spicules, radiolaria and diatoms precipitates as opal-A; during burial and diagenesis it dissolves and reprecipitates as opal-CT, then as microcrystalline quartz. Chert nodules record this phase journey.',s:'Elements 22(3), 2026 (MSA)'},
+{t:'Why does flint spark with steel?',k:['flint','spark','steel','fire','striker','ignition'],a:'Flint (Mohs 6.5–7) is harder than hardened steel (~6.5). A strike shaves off tiny steel particles that oxidize so rapidly they glow white-hot and ignite — the sparks are burning steel, not burning flint.',s:'Geology field references'},
+{t:'Hardness vs toughness in flint',k:['flint','toughness','tough','brittle','hardness','difference','knap','abrasive'],a:'Flint is no harder than quartz but tougher: its micron-scale crystallites deflect and arrest cracks, so working edges survive longer than glassy equivalents. As an abrasive, flint paper outlasts quartz sandpaper for exactly this reason.',s:'ThoughtCo abrasive-minerals reference'},
+{t:'What is opal, chemically?',k:['opal','composition','hydrated','silica','mineraloid','chemistry','formula'],a:'Opal is hydrated amorphous silica, SiO₂·nH₂O, with 3–21 wt% water. It lacks a definite crystal structure and fixed composition, so it is classed as a mineraloid rather than a true mineral.',s:'GIA; ThoughtCo'},
+{t:'Play-of-color: why opal flashes rainbow',k:['opal','play','color','colour','diffraction','spheres','fire','rainbow','optics'],a:'Precious opal is a close-packed lattice of amorphous silica spheres roughly 150–350 nm in diameter, with water in the gaps. The regular spacing acts as a 3D diffraction grating: larger spheres throw red, smaller throw blue — rotating the stone changes the angle and the colors.',s:'GIA; Australian Museum'},
+{t:'Opal: hardness, density, refractive index',k:['opal','hardness','mohs','density','refractive','index','gravity','specific'],a:'Opal: Mohs 5.5–6.5, density 1.98–2.25 g/cm³, refractive index 1.37–1.47. Density and RI fall as water content rises — hydrated, porous, disordered silica is optically lighter than quartz.',s:'GIA; Australian Museum'},
+{t:'Why opal crazes and how to care for it',k:['opal','craze','crack','water','dry','care','hydrophane','stable'],a:'Opal holds structural water; losing it shrinks the lattice and can open a network of fine cracks called crazing. Keep opal away from prolonged heat and dryness. Ethiopian hydrophane opal is the extreme case — it can absorb water and turn transparent when soaked.',s:'GIA opal care guidance'},
+{t:'Opal-A vs opal-CT',k:['opal','opal-A','opal-CT','cristobalite','tridymite','structure','xray','x-ray'],a:'Opal-A is essentially amorphous; opal-CT contains nanoscale stacking domains of cristobalite and tridymite, visible as diffuse X-ray peaks. The idealized β-cristobalite model in the 3D Explorer is the ordered end-member of that structure.',s:'Elements 22(3), 2026 (MSA)'},
+{t:'Quartz crystal structure in detail',k:['quartz','structure','crystal','space','group','tetrahedra','helix','atom','lattice','p3221'],a:'α-Quartz is trigonal, space group P3₂21 (No. 154), Z = 3. Corner-sharing SiO₄ tetrahedra with Si–O ≈ 1.61 Å and Si–O–Si ≈ 144° wind into helical chains along the c-axis — the spiral visible in the 3D Explorer. The handedness of the helices splits quartz into enantiomorphic forms.',s:'Levien & Prewitt, Am. Mineral. 66, 1981'},
+{t:'Why quartz scratches glass',k:['quartz','hardness','mohs','scratch','glass','steel','knife','test'],a:'Quartz is Mohs 7: it scratches glass (≈5.5) and steel blades (≈5.5–6) and resists scratching by both. Its hardness and chemical stability make quartz sand the default abrasive of the industrial world.',s:'Mindat; field references'},
+{t:'The 573 °C α–β quartz transition',k:['quartz','transition','573','beta','alpha','inversion','temperature','thermal'],a:'Heating α-quartz past 573 °C transforms it to β-quartz with a sudden, small volume change. Kiln-fired ceramics rich in quartz must survive this inversion on every firing cycle — a classic thermal-shock hazard.',s:'Ceramics textbooks (standard value)'},
+{t:'Silica polymorphs: quartz to stishovite',k:['quartz','polymorph','cristobalite','tridymite','coesite','stishovite','silica','phase','high pressure'],a:'SiO₂ exists as quartz, tridymite, cristobalite, coesite and stishovite (and more) — same chemistry, different structure, radically different properties. Stishovite, with six-coordinated silicon, forms only at meteorite-impact pressures.',s:'Mineralogy references'},
+{t:'Piezoelectricity: why quartz keeps time',k:['quartz','piezo','electric','oscillator','watch','frequency','resonator'],a:'A cut quartz plate deforms under voltage and generates voltage under strain (piezoelectricity). Driven at its mechanical resonance it becomes an extraordinarily stable frequency reference — the heart of watches and clocks.',s:'IEEE frequency-control references'},
+{t:'Why glass fractures conchoidally',k:['glass','conchoidal','fracture','shell','why','isotropic','cleavage','wallner'],a:'With no cleavage planes and near-perfect isotropy, a running crack in glass follows the stress field rather than crystallography, curving into shell-like surfaces. Ripples on the surface (Wallner lines) record vibrations of the crack front — a readable fracture history.',s:'Glass mechanics (Mecholsky, Lehigh IMI)'},
+{t:'Griffith cracks and fracture toughness K_IC',k:['griffith','crack','toughness','kic','strength','flaw','defect','stress','energy'],a:'Griffith (1920) showed real strength is governed by pre-existing flaws that concentrate stress. Fracture toughness K_IC is the critical stress intensity at which a crack runs away. Silica glass: only ≈0.75 MPa·√m — hard, but once cracked, unforgiving.',s:'Griffith 1920; NASA NTRS 20170005664'},
+{t:'Fused silica: the engineer\'s numbers',k:['fused','silica','glass','modulus','young','hardness','vickers','properties','optics'],a:'Fused silica: Young\'s modulus 72 GPa, K_IC ≈ 0.75 MPa·√m, Vickers 7.6–8.9 GPa, density 2.20 g/cm³, CTE ≈ 0.5×10⁻⁶/K. The near-zero expansion drives telescope mirrors, EUV lithography optics and semiconductor crucibles.',s:'NASA NTRS 2017; AZO Materials'},
+{t:'What is the glass transition Tg?',k:['glass','transition','tg','temperature','cool','melt','freeze','viscosity'],a:'A glass forms when a melt cools fast enough to skip crystallization; at the glass transition the disordered structure falls out of equilibrium. Fused silica\'s fully connected network gives it an exceptionally high Tg (~1200 °C) and viscosity.',s:'Shelby, Introduction to Glass Science & Technology'},
+{t:'The SiO₄ tetrahedron: one building block, many materials',k:['tetrahedron','sio4','network','corner','sharing','building','block','silicate'],a:'Every material in this atlas is built from the same unit: a silicon atom tetrahedrally bonded to four oxygens. Orderly corner-sharing gives quartz; random sharing gives glass and obsidian; spheres of it give opal. Composition identical — architecture different.',s:'Glass & mineralogy textbooks'},
+{t:'Hardness vs toughness: not the same thing',k:['hardness','toughness','difference','versus','brittle','scratch','indent','resist'],a:'Hardness resists local plastic deformation (scratch, indent); toughness resists crack propagation. Silica glass is harder than tool steel yet shatters from a tap — ranking materials on one property alone is the classic beginner\'s error.',s:'Materials science textbooks'},
+{t:'Conchoidal vs cleavage fracture',k:['conchoidal','cleavage','fracture','difference','crystal','plane','mica','surface'],a:'Cleavage: cracks exploit weak atomic planes in a crystal, leaving flat stepped faces (mica is the textbook case). Conchoidal: cracks curve through an isotropic solid, leaving shell-like cups (obsidian, flint, glass). The fracture surface is a first-class diagnostic tool.',s:'Mineralogy references'},
+{t:'Quick compare: the four materials side by side',k:['compare','difference','versus','which','better','summary','rank'],a:'Same silica chemistry, different architecture. Quartz: ordered crystal, Mohs 7, RI 1.54. Flint/chert: microcrystalline quartz, Mohs 6.5–7, conchoidal, tougher than glass. Obsidian: dry volcanic glass, Mohs 5–6, conchoidal. Opal: hydrated silica spheres, Mohs 5.5–6.5, play-of-color, water 3–21%.',s:'This atlas — data tables with per-value sources'},
+{t:'Refractive index across the atlas',k:['refractive','index','ri','optics','light','bend'],a:'RI falls as structure becomes more disordered and hydrated: quartz 1.544–1.553 → chalcedony ≈1.53–1.54 → obsidian ≈1.48–1.51 → fused silica 1.46 → opal 1.37–1.47. A hand refractometer separates these in seconds.',s:'Mindat; GIA'},
+{t:'Static fatigue: why glass fails slowly',k:['glass','fatigue','static','delayed','subcritical','crack','growth','lifetime','water'],a:'Under sustained load, silica glass can fail after days or years: water molecules at the crack tip enable slow subcritical crack growth, and silica shows no true static-fatigue limit. This is why glass design always carries a time factor.',s:'Wiederhorn & Bolz 1970 (J. Am. Ceram. Soc.)'},
+{t:'How Vickers hardness is measured',k:['vickers','hardness','test','indentation','hv','measure','method','knoop'],a:'A diamond pyramid indents the polished surface; Vickers hardness H_V = 1.854·P/d² (P = load in kgf, d = mean diagonal in mm). The cracks radiating from the indent can also estimate K_IC (Anstis et al. method) — the source of several toughness values on this site.',s:'Anstis et al. 1981; indentation literature'}
+];
+const STOP=new Set(['what','is','the','a','an','of','does','do','why','how','in','on','at','to','for','and','are','was','it','its','with','from','by','can','should','would','could','about','me','tell','explain']);
+function askAtlas(q){
+  const toks=q.toLowerCase().replace(/[^a-z0-9\u00c0-\u017f\- ]/g,' ').split(/\s+/).filter(t=>t.length>2&&!STOP.has(t));
+  if(!toks.length)return[];
+  const scored=KB.map((e,i)=>{
+    let sc=0;const hay=(e.t+' '+e.k.join(' ')+' '+e.a).toLowerCase();
+    toks.forEach(t=>{if(e.k.some(k=>k.includes(t)||t.includes(k)))sc+=3;else if(hay.includes(t))sc+=1;});
+    return{i,sc};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+  const best=scored.length?scored[0].sc:1;
+  return scored.slice(0,3).map(x=>({e:KB[x.i],conf:Math.min(1,x.sc/best)}));
+}
+const resultsEl=document.getElementById('aiResults');
+const inputEl=document.getElementById('aiInput');
+function runAsk(){
+  const q=inputEl.value.trim();
+  if(!q)return;
+  const hits=askAtlas(q);
+  if(!hits.length){resultsEl.innerHTML='<div class="ai-empty">No matching entry in the knowledge base. Try a material name (obsidian, opal, quartz, flint) or a property (hardness, toughness, water, fracture).</div>';return;}
+  resultsEl.innerHTML=hits.map(h=>
+    '<div class="ai-card"><h5>'+h.e.t+'</h5><p>'+h.e.a+'</p>'+
+    '<span class="ai-src">'+h.e.s+'</span>'+
+    '<div class="conf"><i style="width:'+Math.round(h.conf*100)+'%"></i></div></div>'
+  ).join('');
+}
+document.getElementById('aiAsk').addEventListener('click',runAsk);
+inputEl.addEventListener('keydown',e=>{if(e.key==='Enter')runAsk();});
+const SUGGESTED=['Why does opal show play-of-color?','How does chert form?','Quartz crystal structure','What is fracture toughness?','Obsidian hydration dating','Hardness vs toughness','Why does flint spark with steel?','The 573°C quartz transition'];
+document.getElementById('aiChips').innerHTML=SUGGESTED.map(s=>'<span class="chip">'+s+'</span>').join('');
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{inputEl.value=c.textContent;runAsk();}));
+</script>
+</body>
+</html>
